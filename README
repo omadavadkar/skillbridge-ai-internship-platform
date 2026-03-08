@@ -1,0 +1,60 @@
+ 🌉 SkillBridge – AI-Powered Internship Recommendation Platform
+
+SkillBridge is a web-based platform that bridges the gap between **students** and **companies** by providing AI-driven internship recommendations, resume building, and role-based dashboards.  
+It simplifies the internship search, application, and management process.
+
+---
+
+🧩 Project Overview
+
+ 🎯 Objective
+To develop a centralized web application that connects students and companies, provides AI-based internship recommendations, and streamlines the recruitment process.
+
+💡 Key Features
+- 🔐 Role-Based Access — Separate dashboards for Students, Companies, and Admin.
+- 🧠 AI-Powered Recommendations — Suggests internships based on student skills.
+- 📝 Smart Resume Builder — Auto-generates professional resumes.
+- 📨 Real-Time Application Tracking — Students can track application status.
+- 🏢 Company Dashboard — Post, approve, or reject internships easily.
+- ⚙️ Admin Panel — Manage users, internships, and system logs.
+- 🎨 Modern Web UI — Built with responsive front-end templates.
+
+---
+
+ 🏗️ Folder Structure
+
+---
+
+👥 Team Members and Work Division
+
+| Name | Work Done |
+|------|------------|
+| Om Adavadkar | Frontend and UI|
+| Ankik Bhattacharjee | Frontend templates, CSS, |
+| Krishna Bhavsar| Project setup, deployment, integration, documentation , core backend  |
+| Om Bhirud | Model design, data management, testing, and validation |
+
+---
+
+#⚙️ Tech Stack
+
+| Layer | Technology |
+|--------|-------------|
+| Frontend | HTML, CSS, JavaScript |
+| Backend | Python (Flask / Django Hybrid Structure) |
+| Database | SQLite |
+| AI/ML | Skill-based recommendation logic |
+| Tools | Git, VS Code, Python 3.10+ |
+
+---
+
+ 🧰 Prerequisites
+
+Before running the project, ensure you have:
+- Python 3.10+ installed  
+- pip (Python package manager)
+
+---
+
+
+

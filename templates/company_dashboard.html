@@ -1,0 +1,2038 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Company Dashboard - Skillbridge</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+    <style>
+        :root {
+            --primary-color: #4e54c8;
+            --primary-light: #8f94fb;
+            --secondary-color: #667eea;
+            --dark-color: #2d3748;
+            --light-color: #f7fafc;
+            --success-color: #48bb78;
+            --warning-color: #ed8936;
+            --danger-color: #f56565;
+            --border-radius: 12px;
+            --shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            --transition: all 0.3s ease;
+            --border-color: #e2e8f0;
+            --text-light: #718096;
+            --accent-color: #4e54c8;
+        }
+
+        [data-theme="dark"] {
+            --dark-color: #f7fafc;
+            --light-color: #1a202c;
+            --shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+            --border-color: #4a5568;
+            --text-light: #a0aec0;
+            background-color: #1a202c;
+            color: #f7fafc;
+        }
+
+        [data-theme="dark"] .content-section,
+        [data-theme="dark"] .stat-card,
+        [data-theme="dark"] .listing-card,
+        [data-theme="dark"] .profile-card,
+        [data-theme="dark"] .setting-group,
+        [data-theme="dark"] .search-input,
+        [data-theme="dark"] .form-control,
+        [data-theme="dark"] .filter-select {
+            background: #2d3748;
+            color: #f7fafc;
+            border-color: #4a5568;
+        }
+
+        [data-theme="dark"] .section-header {
+            border-bottom-color: #4a5568;
+        }
+
+        [data-theme="dark"] .applications-table th,
+        [data-theme="dark"] .applications-table td {
+            border-bottom-color: #4a5568;
+        }
+
+        [data-theme="dark"] .header {
+            border-bottom-color: #4a5568;
+        }
+
+        [data-theme="dark"] .icon-btn {
+            background: #2d3748;
+            border-color: #4a5568;
+            color: #f7fafc;
+        }
+
+        [data-theme="dark"] .btn-outline {
+            background: transparent;
+            color: #f7fafc;
+            border-color: #4a5568;
+        }
+
+        [data-theme="dark"] .btn-outline:hover {
+            border-color: var(--primary-color);
+            color: var(--primary-light);
+        }
+
+        [data-theme="dark"] .empty-state {
+            color: #a0aec0;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Poppins', sans-serif; background: var(--light-color); color: var(--dark-color); transition: var(--transition); }
+
+        .dashboard-container { display: flex; min-height: 100vh; }
+        .sidebar {
+            width: 280px; background: linear-gradient(135deg, var(--primary-color), var(--primary-light)); color: #fff;
+            padding: 2rem 0; position: fixed; height: 100vh; overflow-y: auto; transition: var(--transition); z-index: 1000;
+        }
+        .sidebar-header { padding: 0 2rem 2rem; border-bottom: 1px solid rgba(255,255,255,0.1); margin-bottom: 1rem; }
+        .logo { display: flex; align-items: center; gap: 12px; font-size: 1.5rem; font-weight: 700; margin-bottom: 1rem; }
+        .logo i { font-size: 1.8rem; }
+        .company-info { display: flex; align-items: center; gap: 12px; }
+        .company-avatar {
+            width: 50px; height: 50px; border-radius: 10px; background: rgba(255,255,255,0.2); display:flex; align-items:center; justify-content:center;
+            font-size:1.2rem; font-weight:600; background-size:cover; background-position:center; text-transform: uppercase;
+        }
+        .company-details h3 { font-size: 1rem; margin-bottom: 4px; }
+        .company-details p { font-size: .8rem; opacity: .85; }
+
+        .sidebar-nav { padding: 0 1rem; }
+        .nav-item { display:flex; align-items:center; gap:12px; padding:1rem 1.5rem; margin-bottom:8px; border-radius:var(--border-radius); cursor:pointer; transition:var(--transition); text-decoration:none; color:#fff; }
+        .nav-item:hover, .nav-item.active { background: rgba(255,255,255,0.1); transform: translateX(5px); }
+        .nav-item i { width: 24px; }
+
+        .main-content { flex: 1; margin-left: 280px; padding: 2rem; }
+        .header { display:flex; justify-content:space-between; align-items:center; margin-bottom: 2rem; padding-bottom:1rem; border-bottom:1px solid var(--border-color); }
+        .header h1 { font-size: 2rem; font-weight: 600; }
+        .header-actions { display:flex; gap: 1rem; align-items:center; }
+        .icon-btn { width: 45px; height:45px; border-radius: 50%; background: #fff; border:1px solid var(--border-color); display:flex; align-items:center; justify-content:center; cursor:pointer; transition:var(--transition); position:relative; }
+        .icon-btn:hover { background: var(--light-color); transform: translateY(-2px); }
+        .notification-badge { position:absolute; top:-5px; right:-5px; background: var(--danger-color); color:#fff; border-radius:50%; width:20px; height:20px; font-size:.7rem; display:flex; align-items:center; justify-content:center; }
+
+        .tab-content { display:none; }
+        .tab-content.active { display:block; }
+
+        .stats-grid { display:grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1.5rem; margin-bottom: 2rem; }
+        .stat-card { background:#fff; padding:1.5rem; border-radius:var(--border-radius); box-shadow: var(--shadow); display:flex; align-items:center; gap:1rem; }
+        .stat-icon { width:60px; height:60px; border-radius:50%; display:flex; align-items:center; justify-content:center; color:#fff; font-size:1.4rem; }
+        .stat-icon.listings { background: linear-gradient(135deg, #667eea, #764ba2); }
+        .stat-icon.active { background: linear-gradient(135deg, #43e97b, #38f9d7); }
+        .stat-icon.apps { background: linear-gradient(135deg, #f093fb, #f5576c); }
+        .stat-icon.interviews { background: linear-gradient(135deg, #4facfe, #00f2fe); }
+        .stat-info h3 { font-size:1.8rem; font-weight:600; }
+        .stat-info p { color: var(--text-light); font-size:.9rem; }
+
+        .content-section { background:#fff; border-radius: var(--border-radius); box-shadow: var(--shadow); margin-bottom: 2rem; overflow:hidden; }
+        .section-header { padding:1.2rem 1.5rem; border-bottom:1px solid var(--border-color); display:flex; justify-content:space-between; align-items:center; }
+        .section-header h2 { font-size: 1.2rem; font-weight: 600; }
+        .section-content { padding: 1.5rem; }
+
+        .btn { padding: .6rem 1rem; border-radius: var(--border-radius); border:1px solid transparent; font-weight:500; cursor:pointer; transition:var(--transition); font-family:inherit; }
+        .btn-primary { background: var(--primary-color); color:#fff; }
+        .btn-primary:hover { background: var(--primary-light); transform: translateY(-2px); }
+        .btn-outline { background: transparent; border:1px solid var(--border-color); }
+        .btn-outline:hover { border-color: var(--primary-color); color: var(--primary-color); }
+        .btn-danger { background: var(--danger-color); color:#fff; }
+        .btn-danger:hover { filter: brightness(0.95); }
+        .btn-success { background: var(--success-color); color:#fff; }
+        .btn-success:hover { filter: brightness(0.95); }
+        .btn-warning { background: var(--warning-color); color:#fff; }
+        .btn-warning:hover { filter: brightness(0.95); }
+        .btn-sm { padding: .4rem .8rem; font-size: .85rem; }
+
+        .listings-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 1rem; }
+        .listing-card { border:1px solid var(--border-color); border-radius: var(--border-radius); padding:1rem; background:#fff; }
+        .listing-header { display:flex; justify-content:space-between; align-items:flex-start; gap: 10px; margin-bottom:.6rem; }
+        .listing-title { font-weight:600; }
+        .badge { padding:.25rem .6rem; border-radius: 12px; font-size:.75rem; }
+        .badge.active { background: #e6fffa; color:#234e52; }
+        .badge.inactive { background: #fed7d7; color:#742a2a; }
+        .badge.published { background: #c6f6d5; color:#22543d; }
+        .badge.draft { background: #fed7d7; color:#742a2a; }
+        .listing-meta { display:flex; gap:10px; flex-wrap: wrap; color: var(--text-light); font-size:.9rem; margin-bottom: .6rem; }
+        .skills-tags { display:flex; flex-wrap:wrap; gap:6px; margin:.5rem 0; }
+        .skill-tag { background:#edf2f7; color:#4a5568; padding:.2rem .6rem; border-radius: 12px; font-size:.75rem; }
+        .listing-actions { display:flex; gap:.5rem; flex-wrap: wrap; }
+
+        .applications-table { width:100%; border-collapse: collapse; }
+        .applications-table th, .applications-table td { padding: 1rem; text-align:left; border-bottom:1px solid var(--border-color); }
+        .status-select { padding: .4rem .6rem; border-radius: 8px; border:1px solid var(--border-color); }
+
+        .profile-card { background:#fff; border-radius: var(--border-radius); box-shadow: var(--shadow); padding:1.5rem; }
+        .form-grid { display:grid; grid-template-columns:1fr 1fr; gap:1rem; }
+        .form-group { display:flex; flex-direction:column; gap:.5rem; }
+        .form-group label { font-weight:500; color: var(--text-light); }
+        .form-control, .filter-select, .search-input { padding:.8rem; border:1px solid var(--border-color); border-radius: var(--border-radius); font-family:inherit; background: #fff; color: var(--dark-color); }
+        .textarea { min-height: 120px; resize: vertical; }
+
+        /* Modal */
+        .modal-overlay { position:fixed; inset:0; background: rgba(0,0,0,.6); display:none; align-items:center; justify-content:center; z-index:2000; padding:20px; }
+        .modal-overlay.active { display:flex; }
+        .modal { background:#fff; border-radius: var(--border-radius); box-shadow: var(--shadow); width:100%; max-width:900px; max-height: 90vh; overflow:hidden; display:flex; flex-direction:column; animation:modalIn .25s ease; }
+        .modal-header { padding:1rem 1.2rem; border-bottom:1px solid var(--border-color); display:flex; justify-content:space-between; align-items:center; }
+        .modal-body { padding: 1.2rem; overflow-y: auto; flex: 1; }
+        .modal-footer { padding: 1rem 1.2rem; border-top:1px solid var(--border-color); display:flex; gap:.5rem; justify-content:flex-end; }
+        .modal-close { background:none; border:none; font-size:24px; cursor:pointer; color: var(--text-light); }
+        @keyframes modalIn { from { opacity:0; transform: translateY(-6px);} to { opacity:1; transform: translateY(0);} }
+
+        /* Enhanced Listing Modal */
+        .listing-modal .modal-body { padding: 0; }
+        .listing-modal .modal-content { display: flex; flex-direction: column; height: 100%; }
+        .listing-tabs { display: flex; border-bottom: 1px solid var(--border-color); background: var(--light-color); }
+        .listing-tab { padding: 1rem 1.5rem; cursor: pointer; border-bottom: 3px solid transparent; transition: var(--transition); font-weight: 500; }
+        .listing-tab.active { border-bottom-color: var(--primary-color); color: var(--primary-color); }
+        .listing-tab-content { display: none; padding: 1.5rem; }
+        .listing-tab-content.active { display: block; }
+        .tab-section { margin-bottom: 1.5rem; }
+        .tab-section h4 { margin-bottom: 0.8rem; color: var(--dark-color); font-weight: 600; }
+        .tab-section p { color: var(--text-light); font-size: 0.9rem; margin-bottom: 0.5rem; }
+        .preview-container { background: #f8f9fa; border-radius: var(--border-radius); padding: 1.5rem; margin-top: 1rem; }
+        .preview-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1rem; }
+        .preview-title { font-size: 1.4rem; font-weight: 600; margin-bottom: 0.5rem; }
+        .preview-meta { display: flex; gap: 1rem; flex-wrap: wrap; margin-bottom: 1rem; }
+        .preview-meta-item { display: flex; align-items: center; gap: 0.5rem; color: var(--text-light); }
+        .preview-section { margin-bottom: 1.5rem; }
+        .preview-section h5 { margin-bottom: 0.5rem; font-weight: 600; }
+        .preview-section p { line-height: 1.6; }
+        .form-actions { display: flex; gap: 0.5rem; justify-content: flex-end; margin-top: 1.5rem; }
+
+        /* Internship Applications View */
+        .internship-applications-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; padding-bottom: 1rem; border-bottom: 1px solid var(--border-color); }
+        .internship-title { font-size: 1.4rem; font-weight: 600; color: var(--primary-color); }
+        .applications-count { color: var(--text-light); font-size: 0.9rem; }
+        .applications-list { display: flex; flex-direction: column; gap: 1rem; }
+        .application-card { border: 1px solid var(--border-color); border-radius: var(--border-radius); padding: 1.5rem; background: #fff; }
+        .application-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1rem; }
+        .student-info { display: flex; align-items: center; gap: 1rem; }
+        .student-avatar { width: 50px; height: 50px; border-radius: 50%; background: var(--primary-light); display: flex; align-items: center; justify-content: center; color: white; font-weight: 600; font-size: 1.2rem; }
+        .student-details h4 { margin-bottom: 0.25rem; }
+        .student-details p { color: var(--text-light); font-size: 0.9rem; }
+        .application-status { display: flex; align-items: center; gap: 0.5rem; }
+        .status-badge { padding: 0.25rem 0.75rem; border-radius: 20px; font-size: 0.8rem; font-weight: 500; }
+        .status-applied { background: #e9d8fd; color: #6b46c1; }
+        .status-reviewed { background: #bee3f8; color: #2c5aa0; }
+        .status-approved { background: #c6f6d5; color: #276749; }
+        .status-rejected { background: #fed7d7; color: #c53030; }
+        .status-interview { background: #fef5e7; color: #d69e2e; }
+        .status-offered { background: #e6fffa; color: #234e52; }
+        .application-actions { display: flex; gap: 0.5rem; margin-top: 1rem; }
+        .application-details { margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--border-color); }
+        .skills-container { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0.5rem 0; }
+
+        /* Internship Filter */
+        .internship-filter { display: flex; gap: 1rem; align-items: center; margin-bottom: 1.5rem; }
+        .internship-filter label { font-weight: 500; color: var(--text-light); }
+        .filter-select { min-width: 200px; }
+
+        /* Toggle Switch */
+        .toggle-switch { position: relative; display: inline-block; width: 60px; height: 34px; }
+        .toggle-switch input { opacity: 0; width: 0; height: 0; }
+        .slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: #ccc; transition: .4s; border-radius: 34px; }
+        .slider:before { position: absolute; content: ""; height: 26px; width: 26px; left: 4px; bottom: 4px; background-color: white; transition: .4s; border-radius: 50%; }
+        input:checked + .slider { background-color: var(--primary-color); }
+        input:checked + .slider:before { transform: translateX(26px); }
+
+        /* Student Details Modal */
+        .student-details-modal { max-width: 800px; }
+        .student-profile { display: grid; grid-template-columns: 150px 1fr; gap: 2rem; margin-bottom: 2rem; }
+        .student-avatar { width: 150px; height: 150px; border-radius: 50%; background: var(--primary-light); display: flex; align-items: center; justify-content: center; font-size: 2rem; color: white; }
+        .student-info h3 { margin-bottom: 0.5rem; }
+        .student-contact { background: #f7fafc; padding: 1rem; border-radius: var(--border-radius); }
+        .student-skills { margin: 1rem 0; }
+        .student-actions { display: flex; gap: 1rem; margin-top: 1rem; }
+
+        /* Profile Completion Indicator */
+        .profile-completion { background: #f7fafc; border-radius: var(--border-radius); padding: 1.5rem; margin-bottom: 1.5rem; }
+        .completion-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; }
+        .completion-bar { height: 8px; background: #e2e8f0; border-radius: 4px; overflow: hidden; }
+        .completion-progress { height: 100%; background: var(--success-color); transition: width 0.3s ease; }
+        .completion-stats { display: flex; justify-content: space-between; margin-top: 0.5rem; font-size: 0.9rem; color: var(--text-light); }
+
+        /* Responsive */
+        @media (max-width: 1024px) { .sidebar { width:250px;} .main-content { margin-left:250px; } .form-grid { grid-template-columns:1fr; } }
+        @media (max-width: 768px) {
+            .dashboard-container { flex-direction: column; }
+            .sidebar { width:100%; height:auto; position:relative; transform: translateX(-100%); }
+            .sidebar.active { transform: translateX(0); }
+            .main-content { margin-left: 0; padding: 1rem; }
+            .stats-grid { grid-template-columns: 1fr; }
+            .listings-grid { grid-template-columns: 1fr; }
+            .student-profile { grid-template-columns: 1fr; text-align: center; }
+            .listing-tabs { flex-wrap: wrap; }
+            .listing-tab { flex: 1; text-align: center; }
+            .internship-filter { flex-direction: column; align-items: stretch; }
+        }
+    </style>
+</head>
+<body>
+<div class="dashboard-container">
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <div class="logo">
+                <i class="fa-solid fa-building"></i>
+                <span>Skillbridge</span>
+            </div>
+            <div class="company-info">
+                <div class="company-avatar" id="companyAvatar">CB</div>
+                <div class="company-details">
+                    <h3 id="companyName">Loading Company...</h3>
+                    <p id="companyEmail">Loading...</p>
+                </div>
+            </div>
+        </div>
+        <nav class="sidebar-nav">
+            <a href="#" class="nav-item active" data-tab="dashboard"><i class="fa-solid fa-gauge"></i><span>Dashboard</span></a>
+            <a href="#" class="nav-item" data-tab="listings"><i class="fa-solid fa-briefcase"></i><span>Job Listings</span></a>
+            <a href="#" class="nav-item" data-tab="applicants"><i class="fa-solid fa-users"></i><span>Applicants</span></a>
+            <a href="#" class="nav-item" data-tab="profile"><i class="fa-solid fa-id-card"></i><span>Company Profile</span></a>
+            <a href="#" class="nav-item" data-tab="notifications"><i class="fa-solid fa-bell"></i><span>Notifications</span></a>
+            <a href="#" class="nav-item" data-tab="settings"><i class="fa-solid fa-gear"></i><span>Settings</span></a>
+            <a href="/logout" class="nav-item">
+                <i class="fa-solid fa-right-from-bracket"></i>
+                <span>Logout</span>
+            </a>
+        </nav>
+    </aside>
+
+    <!-- Main -->
+    <main class="main-content">
+        <div class="header">
+            <div>
+                <button class="icon-btn" id="mobileMenu"><i class="fa-solid fa-bars"></i></button>
+                <h1 id="pageTitle">Company Dashboard</h1>
+            </div>
+            <div class="header-actions">
+                <div class="icon-btn" id="notificationBtn">
+                    <i class="fa-solid fa-bell"></i>
+                    <span class="notification-badge" id="notificationCount">0</span>
+                </div>
+                <div class="icon-btn" id="profileBtn">
+                    <i class="fa-solid fa-user"></i>
+                </div>
+            </div>
+        </div>
+
+        <!-- Dashboard -->
+        <section id="dashboard-tab" class="tab-content active">
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon listings"><i class="fa-solid fa-briefcase"></i></div>
+                    <div class="stat-info"><h3 id="totalListings">0</h3><p>Total Listings</p></div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon active"><i class="fa-solid fa-toggle-on"></i></div>
+                    <div class="stat-info"><h3 id="activeListings">0</h3><p>Active Listings</p></div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon apps"><i class="fa-solid fa-file-lines"></i></div>
+                    <div class="stat-info"><h3 id="applicationsReceived">0</h3><p>Applications Received</p></div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon interviews"><i class="fa-solid fa-calendar"></i></div>
+                    <div class="stat-info"><h3 id="interviewsScheduled">0</h3><p>Interviews Scheduled</p></div>
+                </div>
+            </div>
+
+            <div class="content-section">
+                <div class="section-header">
+                    <h2>Recent Applications</h2>
+                    <a href="#" data-tab="applicants">View All</a>
+                </div>
+                <div class="section-content" id="recentApplications"></div>
+            </div>
+        </section>
+
+        <!-- Listings -->
+        <section id="listings-tab" class="tab-content">
+            <div class="content-section">
+                <div class="section-header">
+                    <h2>Your Job Listings</h2>
+                    <div>
+                        <button class="btn btn-outline" id="refreshListingsBtn"><i class="fa-solid fa-rotate"></i> Refresh</button>
+                        <button class="btn btn-primary" id="openCreateListing"><i class="fa-solid fa-plus"></i> Post New Job</button>
+                    </div>
+                </div>
+                <div class="section-content">
+                    <div class="listings-grid" id="listingsGrid"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Applicants -->
+        <section id="applicants-tab" class="tab-content">
+            <div class="content-section">
+                <div class="section-header">
+                    <h2>Applicants</h2>
+                    <div class="filter-controls">
+                        <select class="filter-select" id="statusFilter">
+                            <option value="">All Status</option>
+                            <option value="applied">Applied</option>
+                            <option value="reviewed">Under Review</option>
+                            <option value="interview">Interview</option>
+                            <option value="offered">Offered</option>
+                            <option value="rejected">Rejected</option>
+                        </select>
+                        <select class="filter-select" id="internshipFilter">
+                            <option value="">All Internships</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="section-content">
+                    <!-- All Applicants View -->
+                    <div id="allApplicantsView">
+                        <table class="applications-table">
+                            <thead>
+                                <tr>
+                                    <th>Applicant</th>
+                                    <th>Position</th>
+                                    <th>College</th>
+                                    <th>Applied</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="applicationsTable"></tbody>
+                        </table>
+                    </div>
+
+                    <!-- Internship-specific Applicants View -->
+                    <div id="internshipApplicantsView" style="display: none;">
+                        <div class="internship-applications-header">
+                            <div>
+                                <div class="internship-title" id="internshipTitle">Internship Title</div>
+                                <div class="applications-count" id="applicationsCount">0 applications</div>
+                            </div>
+                            <button class="btn btn-outline" id="backToAllApplicants">
+                                <i class="fa-solid fa-arrow-left"></i> Back to All Applicants
+                            </button>
+                        </div>
+                        
+                        <div class="applications-list" id="internshipApplicationsList"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Profile -->
+        <section id="profile-tab" class="tab-content">
+            <div class="profile-card">
+                <div class="profile-completion">
+                    <div class="completion-header">
+                        <h3>Profile Completion</h3>
+                        <span id="completionPercentage">0%</span>
+                    </div>
+                    <div class="completion-bar">
+                        <div class="completion-progress" id="completionProgress" style="width: 0%"></div>
+                    </div>
+                    <div class="completion-stats">
+                        <span>Basic Info</span>
+                        <span id="completionText">Complete your profile to attract more applicants</span>
+                    </div>
+                </div>
+
+                <h2 style="margin-bottom:1rem;">Company Profile</h2>
+                <form id="companyProfileForm">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>Company Name *</label>
+                            <input class="form-control" id="company_name" required />
+                            <small style="color: var(--text-light);">Your company name as registered</small>
+                        </div>
+                        <div class="form-group">
+                            <label>Email *</label>
+                            <input class="form-control" id="email" type="email" required />
+                            <small style="color: var(--text-light);">Primary contact email</small>
+                        </div>
+                        <div class="form-group">
+                            <label>Industry *</label>
+                            <input class="form-control" id="industry" required />
+                            <small style="color: var(--text-light);">e.g., Technology, Healthcare, Finance</small>
+                        </div>
+                        <div class="form-group">
+                            <label>Company Size *</label>
+                            <select class="form-control" id="company_size" required>
+                                <option value="">Select Size</option>
+                                <option value="1-10">1-10 employees</option>
+                                <option value="11-50">11-50 employees</option>
+                                <option value="51-200">51-200 employees</option>
+                                <option value="201-500">201-500 employees</option>
+                                <option value="501-1000">501-1000 employees</option>
+                                <option value="1000+">1000+ employees</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Website</label>
+                            <input class="form-control" id="website" type="url" placeholder="https://" />
+                            <small style="color: var(--text-light);">Your company website URL</small>
+                        </div>
+                        <div class="form-group">
+                            <label>Headquarters Location *</label>
+                            <input class="form-control" id="location" required />
+                            <small style="color: var(--text-light);">City, State, Country</small>
+                        </div>
+                        <div class="form-group">
+                            <label>Contact Person *</label>
+                            <input class="form-control" id="contact_person" required />
+                            <small style="color: var(--text-light);">Primary contact for internships</small>
+                        </div>
+                        <div class="form-group">
+                            <label>Contact Phone *</label>
+                            <input class="form-control" id="mobile" required />
+                            <small style="color: var(--text-light);">Phone number for contact</small>
+                        </div>
+                        <div class="form-group" style="grid-column: 1 / -1;">
+                            <label>Company Description *</label>
+                            <textarea class="form-control textarea" id="description" required placeholder="Describe your company, mission, values, and what makes you unique..."></textarea>
+                            <small style="color: var(--text-light);">This description will be visible to applicants</small>
+                        </div>
+                        <div class="form-group">
+                            <label>LinkedIn</label>
+                            <input class="form-control" id="linkedin" placeholder="https://linkedin.com/company/your-company" />
+                        </div>
+                        <div class="form-group">
+                            <label>GitHub</label>
+                            <input class="form-control" id="github" placeholder="https://github.com/your-company" />
+                        </div>
+                    </div>
+                    <div style="display:flex; gap: .6rem; justify-content:flex-end; margin-top:1rem;">
+                        <button type="button" id="resetProfileBtn" class="btn btn-outline">Reset to Original</button>
+                        <button type="submit" class="btn btn-primary">Save Profile</button>
+                    </div>
+                </form>
+            </div>
+        </section>
+
+        <!-- Notifications -->
+        <section id="notifications-tab" class="tab-content">
+            <div class="content-section">
+                <div class="section-header">
+                    <h2>Notifications</h2>
+                    <button class="btn btn-outline" id="markAllReadBtn">Mark All as Read</button>
+                </div>
+                <div class="section-content">
+                    <div id="notificationsList"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Settings -->
+        <section id="settings-tab" class="tab-content">
+            <div class="content-section">
+                <div class="section-header"><h2>Settings</h2></div>
+                <div class="section-content">
+                    <div class="setting-group">
+                        <div style="display:flex; align-items:center; gap:1rem;">
+                            <span>Dark Mode</span>
+                            <label class="toggle-switch">
+                                <input type="checkbox" id="darkModeToggle" />
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+</div>
+
+<!-- Create/Edit Listing Modal -->
+<div class="modal-overlay" id="listingModal">
+    <div class="modal listing-modal">
+        <div class="modal-header">
+            <h3 id="listingModalTitle">Post New Job</h3>
+            <button class="modal-close" data-close-listing>&times;</button>
+        </div>
+        <div class="modal-content">
+            <div class="listing-tabs">
+                <div class="listing-tab active" data-tab="basic">Basic Info</div>
+                <div class="listing-tab" data-tab="details">Details</div>
+                <div class="listing-tab" data-tab="requirements">Requirements</div>
+                <div class="listing-tab" data-tab="preview">Preview</div>
+            </div>
+            
+            <div class="modal-body">
+                <form id="listingForm">
+                    <input type="hidden" id="listingId" />
+                    
+                    <!-- Basic Info Tab -->
+                    <div class="listing-tab-content active" id="basic-tab">
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label>Job Title *</label>
+                                <input class="form-control" id="title" required />
+                            </div>
+                            <div class="form-group">
+                                <label>Internship Type *</label>
+                                <select class="form-control" id="internship_type" required>
+                                    <option value="">Select Type</option>
+                                    <option value="backend">Backend Development</option>
+                                    <option value="frontend">Frontend Development</option>
+                                    <option value="fullstack">Full Stack Development</option>
+                                    <option value="mobile">Mobile Development</option>
+                                    <option value="ui/ux">UI/UX Design</option>
+                                    <option value="data">Data Science</option>
+                                    <option value="devops">DevOps</option>
+                                    <option value="marketing">Digital Marketing</option>
+                                    <option value="other">Other</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Location *</label>
+                                <input class="form-control" id="location_input" required />
+                            </div>
+                            <div class="form-group">
+                                <label>Salary</label>
+                                <input class="form-control" id="salary" placeholder="e.g., $15-20/hour" />
+                            </div>
+                            <div class="form-group">
+                                <label>Duration *</label>
+                                <input class="form-control" id="duration" placeholder="e.g., 3 months" required />
+                            </div>
+                            <div class="form-group">
+                                <label>Application Deadline</label>
+                                <input class="form-control" id="deadline" type="date" />
+                            </div>
+                            <div class="form-group">
+                                <label>Work Mode</label>
+                                <select class="form-control" id="work_mode">
+                                    <option value="remote">Remote</option>
+                                    <option value="onsite">On-site</option>
+                                    <option value="hybrid">Hybrid</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Start Date</label>
+                                <input class="form-control" id="start_date" type="date" />
+                            </div>
+                        </div>
+                        <div class="form-actions">
+                            <button type="button" class="btn btn-outline" data-next-tab="details">Next: Details</button>
+                        </div>
+                    </div>
+                    
+                    <!-- Details Tab -->
+                    <div class="listing-tab-content" id="details-tab">
+                        <div class="form-grid">
+                            <div class="form-group" style="grid-column: 1 / -1;">
+                                <label>Job Description *</label>
+                                <textarea class="form-control textarea" id="description_input" required placeholder="Describe the role, responsibilities, and what the intern will learn..."></textarea>
+                            </div>
+                            <div class="form-group" style="grid-column: 1 / -1;">
+                                <label>Key Responsibilities</label>
+                                <textarea class="form-control textarea" id="responsibilities" placeholder="List the main responsibilities of the intern..."></textarea>
+                            </div>
+                            <div class="form-group" style="grid-column: 1 / -1;">
+                                <label>What You'll Learn</label>
+                                <textarea class="form-control textarea" id="learning_outcomes" placeholder="Describe the skills and knowledge the intern will gain..."></textarea>
+                            </div>
+                        </div>
+                        <div class="form-actions">
+                            <button type="button" class="btn btn-outline" data-prev-tab="basic">Previous</button>
+                            <button type="button" class="btn btn-outline" data-next-tab="requirements">Next: Requirements</button>
+                        </div>
+                    </div>
+                    
+                    <!-- Requirements Tab -->
+                    <div class="listing-tab-content" id="requirements-tab">
+                        <div class="form-grid">
+                            <div class="form-group" style="grid-column: 1 / -1;">
+                                <label>Required Skills (comma separated) *</label>
+                                <input class="form-control" id="skills_required" placeholder="e.g., Python, Flask, SQL" required />
+                                <small style="color: var(--text-light);">Separate skills with commas</small>
+                            </div>
+                            <div class="form-group" style="grid-column: 1 / -1;">
+                                <label>Qualifications & Requirements *</label>
+                                <textarea class="form-control textarea" id="requirements" required placeholder="List the educational background, experience, and other requirements..."></textarea>
+                            </div>
+                            <div class="form-group">
+                                <label>Minimum Education</label>
+                                <select class="form-control" id="education_level">
+                                    <option value="">Any</option>
+                                    <option value="high_school">High School</option>
+                                    <option value="associate">Associate Degree</option>
+                                    <option value="bachelor">Bachelor's Degree</option>
+                                    <option value="master">Master's Degree</option>
+                                    <option value="phd">PhD</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Experience Level</label>
+                                <select class="form-control" id="experience_level">
+                                    <option value="student">Student (No experience)</option>
+                                    <option value="beginner">Beginner (0-1 years)</option>
+                                    <option value="intermediate">Intermediate (1-3 years)</option>
+                                    <option value="experienced">Experienced (3+ years)</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Status</label>
+                                <select class="form-control" id="is_active">
+                                    <option value="true">Active</option>
+                                    <option value="false">Inactive</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Number of Openings</label>
+                                <input class="form-control" id="openings" type="number" min="1" value="1" />
+                            </div>
+                            <!-- Publish Option -->
+                            <div class="form-group" style="grid-column: 1 / -1;">
+                                <label>Publish Status</label>
+                                <div style="display: flex; align-items: center; gap: 1rem; margin-top: 0.5rem;">
+                                    <label class="toggle-switch">
+                                        <input type="checkbox" id="is_published" />
+                                        <span class="slider"></span>
+                                    </label>
+                                    <span id="publishStatusText">Save as Draft</span>
+                                </div>
+                                <small style="color: var(--text-light);">When published, the internship will be visible to students</small>
+                            </div>
+                        </div>
+                        <div class="form-actions">
+                            <button type="button" class="btn btn-outline" data-prev-tab="details">Previous</button>
+                            <button type="button" class="btn btn-outline" data-next-tab="preview">Next: Preview</button>
+                        </div>
+                    </div>
+                    
+                    <!-- Preview Tab -->
+                    <div class="listing-tab-content" id="preview-tab">
+                        <div class="preview-container">
+                            <div class="preview-header">
+                                <div>
+                                    <div class="preview-title" id="previewTitle">Job Title</div>
+                                    <div class="preview-meta">
+                                        <div class="preview-meta-item">
+                                            <i class="fa-solid fa-building"></i>
+                                            <span id="previewCompany">Company Name</span>
+                                        </div>
+                                        <div class="preview-meta-item">
+                                            <i class="fa-solid fa-location-dot"></i>
+                                            <span id="previewLocation">Location</span>
+                                        </div>
+                                        <div class="preview-meta-item">
+                                            <i class="fa-solid fa-clock"></i>
+                                            <span id="previewDuration">Duration</span>
+                                        </div>
+                                        <div class="preview-meta-item">
+                                            <i class="fa-solid fa-briefcase"></i>
+                                            <span id="previewWorkMode">Work Mode</span>
+                                        </div>
+                                        <div class="preview-meta-item">
+                                            <i class="fa-solid fa-money-bill-wave"></i>
+                                            <span id="previewSalary">Salary</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="badge" id="previewStatus">Draft</div>
+                            </div>
+                            
+                            <div class="preview-section">
+                                <h5>Job Description</h5>
+                                <p id="previewDescription">Job description will appear here.</p>
+                            </div>
+                            
+                            <div class="preview-section">
+                                <h5>Key Responsibilities</h5>
+                                <p id="previewResponsibilities">Responsibilities will appear here.</p>
+                            </div>
+                            
+                            <div class="preview-section">
+                                <h5>What You'll Learn</h5>
+                                <p id="previewLearning">Learning outcomes will appear here.</p>
+                            </div>
+                            
+                            <div class="preview-section">
+                                <h5>Requirements</h5>
+                                <p id="previewRequirements">Requirements will appear here.</p>
+                            </div>
+                            
+                            <div class="preview-section">
+                                <h5>Required Skills</h5>
+                                <div class="skills-tags" id="previewSkills"></div>
+                            </div>
+                            
+                            <div class="preview-section">
+                                <h5>Additional Information</h5>
+                                <div class="preview-meta">
+                                    <div class="preview-meta-item">
+                                        <i class="fa-solid fa-graduation-cap"></i>
+                                        <span id="previewEducation">Education Level</span>
+                                    </div>
+                                    <div class="preview-meta-item">
+                                        <i class="fa-solid fa-chart-line"></i>
+                                        <span id="previewExperience">Experience Level</span>
+                                    </div>
+                                    <div class="preview-meta-item">
+                                        <i class="fa-solid fa-user-group"></i>
+                                        <span id="previewOpenings">Openings</span>
+                                    </div>
+                                    <div class="preview-meta-item">
+                                        <i class="fa-solid fa-calendar-day"></i>
+                                        <span id="previewStartDate">Start Date</span>
+                                    </div>
+                                    <div class="preview-meta-item">
+                                        <i class="fa-solid fa-hourglass-end"></i>
+                                        <span id="previewDeadline">Deadline</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-actions">
+                            <button type="button" class="btn btn-outline" data-prev-tab="requirements">Previous</button>
+                            <button type="submit" class="btn btn-primary" id="submitListingBtn">Save Internship</button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Student Details Modal -->
+<div class="modal-overlay" id="studentModal">
+    <div class="modal student-details-modal">
+        <div class="modal-header">
+            <h3>Applicant Details</h3>
+            <button class="modal-close" data-close-student>&times;</button>
+        </div>
+        <div class="modal-body">
+            <div class="student-profile">
+                <div class="student-avatar" id="studentAvatar">S</div>
+                <div class="student-info">
+                    <h3 id="studentName">Loading...</h3>
+                    <p id="studentEmail">Loading...</p>
+                    <p id="studentCollege">Loading...</p>
+                    <p id="studentCourse">Loading...</p>
+                    <p id="studentGraduation">Loading...</p>
+                </div>
+            </div>
+            
+            <div class="student-contact">
+                <h4>Contact Information</h4>
+                <p><strong>Email:</strong> <span id="studentContactEmail"></span></p>
+                <p><strong>Phone:</strong> <span id="studentPhone"></span></p>
+            </div>
+            
+            <div class="student-skills">
+                <h4>Skills</h4>
+                <div class="skills-tags" id="studentSkillsTags"></div>
+            </div>
+            
+            <div class="student-resume">
+                <h4>Resume</h4>
+                <div id="studentResumeLink">
+                    <p>No resume uploaded</p>
+                </div>
+            </div>
+            
+            <div class="student-actions">
+                <button class="btn btn-primary" id="scheduleInterviewBtn">Schedule Interview</button>
+                <button class="btn btn-outline" id="rejectApplicationBtn">Reject</button>
+                <button class="btn btn-primary" id="offerInternshipBtn">Offer Internship</button>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-outline" data-close-student>Close</button>
+        </div>
+    </div>
+</div>
+
+<script>
+// State
+let companyProfile = null;
+let companyListings = [];
+let companyApplications = [];
+let notifications = [];
+let currentStudent = null;
+let currentInternshipApplications = null;
+let originalProfileData = null; // Store original registration data
+
+const tabContents = document.querySelectorAll('.tab-content');
+const navItems = document.querySelectorAll('.nav-item[data-tab]');
+const pageTitle = document.getElementById('pageTitle');
+
+// Helpers
+function authHeaders() {
+    const token = localStorage.getItem('token');
+    return {
+        'Authorization': `Bearer ${token}`,
+        'Content-Type': 'application/json'
+    };
+}
+
+function handleApiError(resp) {
+    if (resp && resp.status === 401) {
+        localStorage.removeItem('token');
+        localStorage.removeItem('user_type');
+        alert('Your session has expired. Please login again.');
+        window.location.href = '/';
+        return true;
+    }
+    return false;
+}
+
+// Format date
+function formatDate(dateString) {
+    const date = new Date(dateString);
+    return date.toLocaleDateString('en-US', { 
+        year: 'numeric', 
+        month: 'short', 
+        day: 'numeric' 
+    });
+}
+
+// Get status badge class
+function getStatusBadgeClass(status) {
+    const statusMap = {
+        'applied': 'status-applied',
+        'reviewed': 'status-reviewed',
+        'approved': 'status-approved',
+        'rejected': 'status-rejected',
+        'interview': 'status-interview',
+        'offered': 'status-offered'
+    };
+    return statusMap[status] || 'status-applied';
+}
+
+// Get status display text
+function getStatusDisplay(status) {
+    const statusMap = {
+        'applied': 'Applied',
+        'reviewed': 'Under Review',
+        'approved': 'Approved',
+        'rejected': 'Rejected',
+        'interview': 'Interview',
+        'offered': 'Offered'
+    };
+    return statusMap[status] || status;
+}
+
+// Calculate profile completion percentage
+function calculateProfileCompletion(profile) {
+    if (!profile) return 0;
+    
+    let completedFields = 0;
+    const totalFields = 8; // Main required fields
+    
+    const requiredFields = [
+        'company_name', 'email', 'industry', 'company_size', 
+        'location', 'contact_person', 'mobile', 'description'
+    ];
+    
+    requiredFields.forEach(field => {
+        if (profile[field] && profile[field].toString().trim().length > 0) {
+            completedFields++;
+        }
+    });
+    
+    return Math.round((completedFields / totalFields) * 100);
+}
+
+// Update profile completion UI
+function updateProfileCompletionUI(profile) {
+    const completionPercentage = calculateProfileCompletion(profile);
+    const progressElement = document.getElementById('completionProgress');
+    const percentageElement = document.getElementById('completionPercentage');
+    const textElement = document.getElementById('completionText');
+    
+    if (progressElement) {
+        progressElement.style.width = `${completionPercentage}%`;
+    }
+    
+    if (percentageElement) {
+        percentageElement.textContent = `${completionPercentage}%`;
+    }
+    
+    if (textElement) {
+        if (completionPercentage === 100) {
+            textElement.textContent = 'Profile complete!';
+            textElement.style.color = 'var(--success-color)';
+        } else if (completionPercentage >= 75) {
+            textElement.textContent = 'Almost there! Complete your profile.';
+        } else if (completionPercentage >= 50) {
+            textElement.textContent = 'Good progress! Keep going.';
+        } else {
+            textElement.textContent = 'Complete your profile to attract more applicants';
+        }
+    }
+}
+
+// Init
+document.addEventListener('DOMContentLoaded', async () => {
+    // Enforce company auth
+    const token = localStorage.getItem('token');
+    const userType = localStorage.getItem('user_type');
+    if (!token || userType !== 'company') {
+        window.location.href = '/';
+        return;
+    }
+
+    document.getElementById('mobileMenu').addEventListener('click', () => {
+        document.getElementById('sidebar').classList.toggle('active');
+    });
+
+    // Fix: Proper logout handling
+    document.querySelector('.nav-item[href="/logout"]').addEventListener('click', function(e) {
+        e.preventDefault();
+        localStorage.removeItem('token');
+        localStorage.removeItem('user_type');
+        window.location.href = '/';
+    });
+
+    // Fix: Header button event listeners
+    document.getElementById('notificationBtn').addEventListener('click', function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        switchTab('notifications');
+    });
+
+    document.getElementById('profileBtn').addEventListener('click', function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        switchTab('profile');
+    });
+
+    navItems.forEach(item => item.addEventListener('click', (e) => {
+        e.preventDefault();
+        const tab = item.getAttribute('data-tab');
+        switchTab(tab);
+    }));
+
+    // Listing modal buttons
+    document.getElementById('openCreateListing').addEventListener('click', openCreateListingModal);
+    document.querySelectorAll('[data-close-listing]').forEach(el => el.addEventListener('click', closeListingModal));
+    document.getElementById('saveListingBtn').addEventListener('click', saveListing);
+    document.getElementById('refreshListingsBtn').addEventListener('click', loadListings);
+
+    // Profile save/reset
+    document.getElementById('companyProfileForm').addEventListener('submit', saveCompanyProfile);
+    document.getElementById('resetProfileBtn').addEventListener('click', resetProfileToOriginal);
+
+    // Notifications
+    document.getElementById('markAllReadBtn').addEventListener('click', markAllNotificationsAsRead);
+
+    // Student modal
+    document.querySelectorAll('[data-close-student]').forEach(el => el.addEventListener('click', closeStudentModal));
+
+    // Student actions
+    document.getElementById('scheduleInterviewBtn').addEventListener('click', () => updateStudentStatus('interview'));
+    document.getElementById('rejectApplicationBtn').addEventListener('click', () => updateStudentStatus('rejected'));
+    document.getElementById('offerInternshipBtn').addEventListener('click', () => updateStudentStatus('offered'));
+
+    // Dark mode
+    document.getElementById('darkModeToggle').addEventListener('change', toggleDarkMode);
+    loadDarkModePreference();
+
+    // Publish toggle
+    document.getElementById('is_published').addEventListener('change', function() {
+        document.getElementById('publishStatusText').textContent = this.checked ? 'Publish Now' : 'Save as Draft';
+        updatePreview();
+    });
+
+    // Listing form tabs
+    document.querySelectorAll('[data-next-tab]').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+            const nextTab = e.target.getAttribute('data-next-tab');
+            switchListingTab(nextTab);
+        });
+    });
+
+    document.querySelectorAll('[data-prev-tab]').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+            const prevTab = e.target.getAttribute('data-prev-tab');
+            switchListingTab(prevTab);
+        });
+    });
+
+    // Form input listeners for preview
+    const previewInputs = ['title', 'location_input', 'duration', 'work_mode', 'salary', 'description_input', 
+                          'responsibilities', 'learning_outcomes', 'skills_required', 'requirements', 
+                          'education_level', 'experience_level', 'is_active', 'openings', 'start_date', 'deadline'];
+    previewInputs.forEach(inputId => {
+        const input = document.getElementById(inputId);
+        if (input) {
+            input.addEventListener('input', updatePreview);
+            input.addEventListener('change', updatePreview);
+        }
+    });
+
+    // Applicants filter
+    document.getElementById('statusFilter').addEventListener('change', renderApplicationsTable);
+    document.getElementById('internshipFilter').addEventListener('change', renderApplicationsTable);
+
+    // Back to all applicants
+    document.getElementById('backToAllApplicants').addEventListener('click', showAllApplicantsView);
+
+    // Load data
+    await loadCompanyProfile();
+    await loadListings();
+    await loadCompanyApplications();
+    await loadNotifications();
+    
+    // Handle any registration data from session storage
+    handleRegistrationData();
+    
+    switchTab('dashboard');
+});
+
+function switchTab(tab) {
+    navItems.forEach(i => { i.classList.toggle('active', i.getAttribute('data-tab') === tab); });
+    tabContents.forEach(t => { t.classList.toggle('active', t.id === `${tab}-tab`); });
+    const titles = { dashboard:'Company Dashboard', listings:'Job Listings', applicants:'Applicants', profile:'Company Profile', notifications:'Notifications', settings:'Settings' };
+    pageTitle.textContent = titles[tab] || 'Company Dashboard';
+    if (tab === 'applicants') {
+        renderApplicationsTable();
+        loadInternshipFilterOptions();
+    }
+    if (tab === 'listings') renderListings();
+}
+
+// Enhanced Profile Loading
+async function loadCompanyProfile() {
+    try {
+        console.log('Loading company profile...');
+        const resp = await fetch('/api/company/profile', { headers: authHeaders() });
+        if (!resp.ok) { 
+            if (handleApiError(resp)) return; 
+            throw new Error(`Failed to load profile: ${resp.status}`);
+        }
+        const data = await resp.json();
+        if (data.success) {
+            companyProfile = data.profile;
+            console.log('Profile loaded successfully:', companyProfile);
+            
+            // Store original data for reset functionality
+            originalProfileData = {...companyProfile};
+            
+            updateProfileUI(companyProfile);
+            updateProfileCompletionUI(companyProfile);
+            
+        } else {
+            console.error('Profile load failed:', data.error);
+            // Try fallback loading
+            await loadBasicCompanyInfo();
+        }
+    } catch (e) { 
+        console.error('Profile load error', e); 
+        // Try to load basic company info as fallback
+        await loadBasicCompanyInfo();
+    }
+}
+
+function updateProfileUI(profile) {
+    if (!profile) {
+        console.log('No profile data available');
+        return;
+    }
+    
+    console.log('Updating profile UI with:', profile);
+    
+    // Update form fields - ensure we handle null/undefined values safely
+    const fields = {
+        'company_name': profile.company_name || '',
+        'email': profile.email || '',
+        'industry': profile.industry || '',
+        'company_size': profile.company_size || '',
+        'website': profile.website || '',
+        'location': profile.location || '',
+        'contact_person': profile.contact_person || '',
+        'mobile': profile.mobile || '',
+        'description': profile.description || ''
+    };
+    
+    Object.keys(fields).forEach(fieldId => {
+        const element = document.getElementById(fieldId);
+        if (element) {
+            element.value = fields[fieldId];
+        }
+    });
+    
+    // Update social links
+    const socialLinks = profile.social_links || {};
+    document.getElementById('linkedin').value = socialLinks.linkedin || '';
+    document.getElementById('github').value = socialLinks.github || '';
+    
+    // Update sidebar company info
+    updateCompanySidebarInfo(profile);
+}
+
+function updateCompanySidebarInfo(profile) {
+    if (!profile) return;
+    
+    // Update sidebar company name and email
+    const companyNameElement = document.getElementById('companyName');
+    const companyEmailElement = document.getElementById('companyEmail');
+    const companyAvatarElement = document.getElementById('companyAvatar');
+    
+    if (companyNameElement) {
+        companyNameElement.textContent = profile.company_name || 'Your Company';
+    }
+    
+    if (companyEmailElement) {
+        companyEmailElement.textContent = profile.email || 'No email';
+    }
+    
+    if (companyAvatarElement) {
+        const initials = (profile.company_name || 'CB').split(' ')
+            .map(word => word[0])
+            .join('')
+            .toUpperCase()
+            .slice(0, 2);
+        companyAvatarElement.textContent = initials;
+    }
+}
+
+// Reset profile to original registration data
+function resetProfileToOriginal() {
+    if (!originalProfileData) {
+        alert('No original profile data found.');
+        return;
+    }
+    
+    if (confirm('Are you sure you want to reset all changes and restore your original registration data?')) {
+        updateProfileUI(originalProfileData);
+        updateProfileCompletionUI(originalProfileData);
+        alert('Profile reset to original registration data.');
+    }
+}
+
+// Fallback function to load basic company info
+async function loadBasicCompanyInfo() {
+    try {
+        console.log('Loading basic company info as fallback...');
+        // Try to get basic user info from auth endpoint
+        const resp = await fetch('/api/auth/check', { headers: authHeaders() });
+        if (resp.ok) {
+            const data = await resp.json();
+            if (data.authenticated) {
+                // Create a basic profile object from available data
+                const basicProfile = {
+                    email: data.email,
+                    company_name: data.company_name || 'Your Company',
+                    user_type: data.user_type
+                };
+                updateCompanySidebarInfo(basicProfile);
+                console.log('Basic company info loaded:', basicProfile);
+            }
+        }
+    } catch (e) {
+        console.error('Failed to load basic company info:', e);
+    }
+}
+
+// Handle registration data from session storage (if coming from registration)
+function handleRegistrationData() {
+    // Check if we have registration data in session storage
+    const registrationData = sessionStorage.getItem('company_registration_data');
+    if (registrationData) {
+        try {
+            const data = JSON.parse(registrationData);
+            console.log('Found registration data from session:', data);
+            
+            // If we don't have a proper profile yet, use registration data
+            if (!companyProfile || !companyProfile.company_name) {
+                console.log('Using registration data to populate profile');
+                updateProfileUI(data);
+                updateProfileCompletionUI(data);
+                
+                // Auto-save the registration data as profile
+                setTimeout(() => {
+                    saveRegistrationDataAsProfile(data);
+                }, 1000);
+            }
+            
+            // Clear the stored registration data
+            sessionStorage.removeItem('company_registration_data');
+            
+        } catch (e) {
+            console.error('Error parsing registration data:', e);
+        }
+    }
+}
+
+// Auto-save registration data as profile
+async function saveRegistrationDataAsProfile(registrationData) {
+    try {
+        const payload = {
+            company_name: registrationData.company_name || '',
+            email: registrationData.email || '',
+            industry: registrationData.industry || '',
+            company_size: registrationData.company_size || '',
+            website: registrationData.website || '',
+            description: registrationData.description || '',
+            location: registrationData.location || '',
+            contact_person: registrationData.contact_person || '',
+            mobile: registrationData.mobile || '',
+            social_links: {
+                linkedin: registrationData.linkedin || '',
+                github: registrationData.github || ''
+            }
+        };
+        
+        const resp = await fetch('/api/company/profile', { 
+            method: 'PUT', 
+            headers: authHeaders(), 
+            body: JSON.stringify(payload) 
+        });
+        
+        if (resp.ok) {
+            const result = await resp.json();
+            if (result.success) {
+                console.log('Registration data saved as profile successfully');
+                // Reload the profile to get the updated data
+                await loadCompanyProfile();
+            }
+        }
+    } catch (e) {
+        console.error('Error saving registration data as profile:', e);
+    }
+}
+
+// Rest of the existing functions remain the same...
+async function loadListings() {
+    try {
+        const resp = await fetch('/api/company/internships', { headers: authHeaders() });
+        if (!resp.ok) { if (handleApiError(resp)) return; }
+        const data = await resp.json();
+        if (data.success) {
+            companyListings = data.internships || [];
+            renderListings();
+            updateListingStats();
+        }
+    } catch (e) { console.error('Listings load error', e); }
+}
+
+async function loadCompanyApplications() {
+    try {
+        const resp = await fetch('/api/company/applications', { headers: authHeaders() });
+        if (!resp.ok) { if (handleApiError(resp)) return; }
+        const data = await resp.json();
+        if (data.success) {
+            companyApplications = data.applications || [];
+            renderRecentApplications();
+            updateApplicationsStats();
+        }
+    } catch (e) { console.error('Applications load error', e); }
+}
+
+async function loadNotifications() {
+    try {
+        const resp = await fetch('/api/notifications', { headers: authHeaders() });
+        if (!resp.ok) { if (handleApiError(resp)) return; }
+        const data = await resp.json();
+        if (data.success) {
+            notifications = data.notifications || [];
+            displayNotifications();
+            updateNotificationBadge();
+        }
+    } catch (e) { console.error('Notifications load error', e); }
+}
+
+// Renderers
+function updateListingStats() {
+    const total = companyListings.length;
+    const active = companyListings.filter(l => l.is_active).length;
+    const published = companyListings.filter(l => l.is_published).length;
+    document.getElementById('totalListings').textContent = total;
+    document.getElementById('activeListings').textContent = active;
+}
+
+function updateApplicationsStats() {
+    const total = companyApplications.length;
+    const interviews = companyApplications.filter(a => a.status === 'interview').length;
+    document.getElementById('applicationsReceived').textContent = total;
+    document.getElementById('interviewsScheduled').textContent = interviews;
+}
+
+function renderListings() {
+    const grid = document.getElementById('listingsGrid');
+    grid.innerHTML = '';
+    if (companyListings.length === 0) {
+        grid.innerHTML = '<div class="empty-state" style="text-align:center;color:var(--text-light);padding:2rem;">No listings yet. Post your first job!</div>';
+        return;
+    }
+    companyListings.forEach(l => {
+        const el = document.createElement('div');
+        el.className = 'listing-card';
+        
+        const publishBadge = l.is_published ? 
+            '<span class="badge published">Published</span>' : 
+            '<span class="badge draft">Draft</span>';
+        
+        const applicationsText = l.application_count > 0 ? 
+            `<span><i class="fa-solid fa-users"></i> ${l.application_count} applications</span>` : 
+            '<span><i class="fa-solid fa-users"></i> No applications yet</span>';
+        
+        el.innerHTML = `
+            <div class="listing-header">
+                <div>
+                    <div class="listing-title">${l.title}</div>
+                    <small class="listing-meta">
+                        <span><i class="fa-solid fa-location-dot"></i> ${l.location || '—'}</span> 
+                        <span><i class="fa-solid fa-clock"></i> ${l.duration || '—'}</span> 
+                        <span><i class="fa-solid fa-money-bill"></i> ${l.salary || '—'}</span>
+                    </small>
+                </div>
+                ${publishBadge}
+            </div>
+            <div style="color:var(--text-light); font-size:.9rem; margin:.4rem 0 .6rem;">${(l.description || '').substring(0, 140)}...</div>
+            <div class="skills-tags">${(l.skills_required||[]).map(s=>`<span class="skill-tag">${s}</span>`).join('')}</div>
+            <div class="listing-meta">
+                ${applicationsText}
+                <span><i class="fa-solid fa-calendar-day"></i> ${formatDate(l.created_at)}</span>
+            </div>
+            <div class="listing-actions">
+                <button class="btn btn-outline" data-edit="${l.id}"><i class="fa-solid fa-pen"></i> Edit</button>
+                <button class="btn btn-outline" data-view-applicants="${l.id}"><i class="fa-solid fa-users"></i> View Applicants</button>
+                <button class="btn btn-outline" data-toggle="${l.id}">${l.is_active ? 'Deactivate' : 'Activate'}</button>
+                <button class="btn btn-danger" data-delete="${l.id}"><i class="fa-solid fa-trash"></i> Delete</button>
+            </div>
+        `;
+        grid.appendChild(el);
+    });
+
+    grid.querySelectorAll('[data-edit]').forEach(btn => btn.addEventListener('click', () => openEditListingModal(btn.getAttribute('data-edit'))));
+    grid.querySelectorAll('[data-delete]').forEach(btn => btn.addEventListener('click', () => deleteListing(btn.getAttribute('data-delete'))));
+    grid.querySelectorAll('[data-toggle]').forEach(btn => btn.addEventListener('click', () => toggleListing(btn.getAttribute('data-toggle'))));
+    grid.querySelectorAll('[data-view-applicants]').forEach(btn => btn.addEventListener('click', () => viewInternshipApplicants(btn.getAttribute('data-view-applicants'))));
+}
+
+function renderRecentApplications() {
+    const container = document.getElementById('recentApplications');
+    if (companyApplications.length === 0) {
+        container.innerHTML = '<p class="empty" style="color:var(--text-light);">No applications yet.</p>';
+        return;
+    }
+    const recent = companyApplications.slice(0, 5);
+    let html = '<table class="applications-table"><thead><tr><th>Applicant</th><th>Position</th><th>Applied</th><th>Status</th></tr></thead><tbody>';
+    recent.forEach(a => {
+        html += `<tr>
+            <td>${a.student.name} <br/><small style="color:var(--text-light);">${a.student.email}</small></td>
+            <td>${a.internship.title}</td>
+            <td>${formatDate(a.applied_date)}</td>
+            <td><span class="status-badge ${getStatusBadgeClass(a.status)}">${getStatusDisplay(a.status)}</span></td>
+        </tr>`;
+    });
+    html += '</tbody></table>';
+    container.innerHTML = html;
+}
+
+function loadInternshipFilterOptions() {
+    const filter = document.getElementById('internshipFilter');
+    filter.innerHTML = '<option value="">All Internships</option>';
+    
+    companyListings.forEach(listing => {
+        const option = document.createElement('option');
+        option.value = listing.id;
+        option.textContent = listing.title;
+        filter.appendChild(option);
+    });
+}
+
+function renderApplicationsTable() {
+    const tbody = document.getElementById('applicationsTable');
+    let apps = [...companyApplications];
+    
+    // Apply filters
+    const statusFilter = document.getElementById('statusFilter').value;
+    const internshipFilter = document.getElementById('internshipFilter').value;
+    
+    if (statusFilter) apps = apps.filter(a => a.status === statusFilter);
+    if (internshipFilter) apps = apps.filter(a => a.internship.id == internshipFilter);
+
+    if (apps.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6"><div class="empty-state" style="text-align:center;color:var(--text-light);padding:2rem;">No applications found.</div></td></tr>`;
+        return;
+    }
+
+    tbody.innerHTML = '';
+    apps.forEach(a => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+            <td>
+                <strong>${a.student.name}</strong><br/>
+                <small style="color:var(--text-light);">${a.student.email}</small>
+            </td>
+            <td>
+                ${a.internship.title}
+                <br/>
+                <small>
+                    <a href="#" style="color: var(--primary-color);" data-view-internship-applicants="${a.internship.id}">
+                        View all applicants for this internship
+                    </a>
+                </small>
+            </td>
+            <td>${a.student.college || ''}</td>
+            <td>${formatDate(a.applied_date)}</td>
+            <td>
+                <select class="status-select" data-app-id="${a.id}">
+                    <option value="applied" ${a.status==='applied'?'selected':''}>Applied</option>
+                    <option value="reviewed" ${a.status==='reviewed'?'selected':''}>Under Review</option>
+                    <option value="interview" ${a.status==='interview'?'selected':''}>Interview</option>
+                    <option value="offered" ${a.status==='offered'?'selected':''}>Offered</option>
+                    <option value="rejected" ${a.status==='rejected'?'selected':''}>Rejected</option>
+                </select>
+            </td>
+            <td>
+                <button class="btn btn-outline btn-sm" data-view-app="${a.id}">View Details</button>
+                <button class="btn btn-success btn-sm" data-approve-app="${a.id}">Approve</button>
+                <button class="btn btn-danger btn-sm" data-reject-app="${a.id}">Reject</button>
+            </td>
+        `;
+        tbody.appendChild(tr);
+    });
+
+    // Handlers
+    tbody.querySelectorAll('.status-select').forEach(sel => sel.addEventListener('change', async (e) => {
+        const id = e.target.getAttribute('data-app-id');
+        await updateApplicationStatus(id, e.target.value);
+    }));
+
+    tbody.querySelectorAll('[data-view-app]').forEach(btn => btn.addEventListener('click', async (e) => {
+        const appId = e.target.getAttribute('data-view-app');
+        await showStudentDetails(appId);
+    }));
+
+    tbody.querySelectorAll('[data-approve-app]').forEach(btn => btn.addEventListener('click', async (e) => {
+        const appId = e.target.getAttribute('data-approve-app');
+        await approveApplication(appId);
+    }));
+
+    tbody.querySelectorAll('[data-reject-app]').forEach(btn => btn.addEventListener('click', async (e) => {
+        const appId = e.target.getAttribute('data-reject-app');
+        await rejectApplication(appId);
+    }));
+
+    tbody.querySelectorAll('[data-view-internship-applicants]').forEach(btn => btn.addEventListener('click', async (e) => {
+        e.preventDefault();
+        const internshipId = e.target.getAttribute('data-view-internship-applicants');
+        await viewInternshipApplicants(internshipId);
+    }));
+}
+
+async function viewInternshipApplicants(internshipId) {
+    try {
+        const resp = await fetch(`/api/company/internships/${internshipId}/applications`, { 
+            headers: authHeaders() 
+        });
+        if (!resp.ok) { if (handleApiError(resp)) return; }
+        const data = await resp.json();
+        if (data.success) {
+            currentInternshipApplications = data.applications;
+            showInternshipApplicantsView(data.internship_title, data.applications);
+        }
+    } catch (e) { console.error('Error loading internship applications:', e); }
+}
+
+function showInternshipApplicantsView(internshipTitle, applications) {
+    document.getElementById('allApplicantsView').style.display = 'none';
+    document.getElementById('internshipApplicantsView').style.display = 'block';
+    
+    document.getElementById('internshipTitle').textContent = internshipTitle;
+    document.getElementById('applicationsCount').textContent = `${applications.length} application${applications.length !== 1 ? 's' : ''}`;
+    
+    const container = document.getElementById('internshipApplicationsList');
+    container.innerHTML = '';
+    
+    if (applications.length === 0) {
+        container.innerHTML = '<div class="empty-state" style="text-align:center;color:var(--text-light);padding:2rem;">No applications for this internship yet.</div>';
+        return;
+    }
+    
+    applications.forEach(app => {
+        const appCard = document.createElement('div');
+        appCard.className = 'application-card';
+        
+        const studentInitials = app.student.name.split(' ').map(n => n[0]).join('').toUpperCase();
+        const skills = app.student.skills || [];
+        
+        appCard.innerHTML = `
+            <div class="application-header">
+                <div class="student-info">
+                    <div class="student-avatar">${studentInitials}</div>
+                    <div class="student-details">
+                        <h4>${app.student.name}</h4>
+                        <p>${app.student.email}</p>
+                        <p>${app.student.college || 'No college specified'} • ${app.student.course || 'No course specified'}</p>
+                    </div>
+                </div>
+                <div class="application-status">
+                    <span class="status-badge ${getStatusBadgeClass(app.status)}">${getStatusDisplay(app.status)}</span>
+                </div>
+            </div>
+            
+            <div class="application-details">
+                <div class="skills-container">
+                    ${skills.map(skill => `<span class="skill-tag">${skill}</span>`).join('')}
+                </div>
+                <p><strong>Applied:</strong> ${formatDate(app.applied_date)}</p>
+                ${app.cover_letter ? `<p><strong>Cover Letter:</strong> ${app.cover_letter.substring(0, 200)}...</p>` : ''}
+            </div>
+            
+            <div class="application-actions">
+                <button class="btn btn-outline btn-sm" data-view-app="${app.id}">View Details</button>
+                <button class="btn btn-success btn-sm" data-approve-app="${app.id}">Approve</button>
+                <button class="btn btn-danger btn-sm" data-reject-app="${app.id}">Reject</button>
+                ${app.student.resume_url ? `<a href="${app.student.resume_url}" target="_blank" class="btn btn-outline btn-sm">View Resume</a>` : ''}
+            </div>
+        `;
+        container.appendChild(appCard);
+    });
+    
+    // Add event listeners to action buttons
+    container.querySelectorAll('[data-view-app]').forEach(btn => {
+        btn.addEventListener('click', async (e) => {
+            const appId = e.target.getAttribute('data-view-app');
+            await showStudentDetails(appId);
+        });
+    });
+    
+    container.querySelectorAll('[data-approve-app]').forEach(btn => {
+        btn.addEventListener('click', async (e) => {
+            const appId = e.target.getAttribute('data-approve-app');
+            await approveApplication(appId);
+        });
+    });
+    
+    container.querySelectorAll('[data-reject-app]').forEach(btn => {
+        btn.addEventListener('click', async (e) => {
+            const appId = e.target.getAttribute('data-reject-app');
+            await rejectApplication(appId);
+        });
+    });
+}
+
+function showAllApplicantsView() {
+    document.getElementById('allApplicantsView').style.display = 'block';
+    document.getElementById('internshipApplicantsView').style.display = 'none';
+    currentInternshipApplications = null;
+}
+
+// Actions
+async function saveCompanyProfile(e) {
+    e.preventDefault();
+    try {
+        const payload = {
+            company_name: document.getElementById('company_name').value,
+            email: document.getElementById('email').value,
+            industry: document.getElementById('industry').value,
+            company_size: document.getElementById('company_size').value,
+            website: document.getElementById('website').value,
+            location: document.getElementById('location').value,
+            contact_person: document.getElementById('contact_person').value,
+            mobile: document.getElementById('mobile').value,
+            description: document.getElementById('description').value,
+            social_links: {
+                linkedin: document.getElementById('linkedin').value,
+                github: document.getElementById('github').value,
+            },
+        };
+        
+        // Validate required fields
+        const requiredFields = ['company_name', 'email', 'industry', 'company_size', 'location', 'contact_person', 'mobile', 'description'];
+        const missingFields = requiredFields.filter(field => !payload[field] || payload[field].toString().trim() === '');
+        
+        if (missingFields.length > 0) {
+            alert(`Please fill in all required fields: ${missingFields.join(', ')}`);
+            return;
+        }
+        
+        const resp = await fetch('/api/company/profile', { method:'PUT', headers: authHeaders(), body: JSON.stringify(payload) });
+        if (!resp.ok) { if (handleApiError(resp)) return; }
+        const data = await resp.json();
+        if (data.success) {
+            alert('Profile saved successfully!');
+            await loadCompanyProfile(); // Reload to get updated data
+        } else {
+            alert(data.error || 'Failed to save profile');
+        }
+    } catch (e) { 
+        console.error('Save profile error', e); 
+        alert('Failed to save profile. Please try again.'); 
+    }
+}
+
+// Listing Modal Functions
+function openCreateListingModal() {
+    document.getElementById('listingModalTitle').textContent = 'Post New Job';
+    document.getElementById('listingId').value = '';
+    document.getElementById('listingForm').reset();
+    document.getElementById('is_active').value = 'true';
+    document.getElementById('is_published').checked = false;
+    document.getElementById('publishStatusText').textContent = 'Save as Draft';
+    switchListingTab('basic');
+    openListingModal();
+}
+
+function openEditListingModal(id) {
+    const l = companyListings.find(x => x.id == id);
+    if (!l) return;
+    document.getElementById('listingModalTitle').textContent = 'Edit Job';
+    document.getElementById('listingId').value = l.id;
+    document.getElementById('title').value = l.title || '';
+    document.getElementById('internship_type').value = l.internship_type || '';
+    document.getElementById('location_input').value = l.location || '';
+    document.getElementById('salary').value = l.salary || '';
+    document.getElementById('duration').value = l.duration || '';
+    document.getElementById('deadline').value = l.deadline || '';
+    document.getElementById('work_mode').value = l.work_mode || 'remote';
+    document.getElementById('start_date').value = l.start_date || '';
+    document.getElementById('description_input').value = l.description || '';
+    document.getElementById('responsibilities').value = l.responsibilities || '';
+    document.getElementById('learning_outcomes').value = l.learning_outcomes || '';
+    document.getElementById('skills_required').value = (l.skills_required||[]).join(', ');
+    document.getElementById('requirements').value = l.requirements || '';
+    document.getElementById('education_level').value = l.education_level || '';
+    document.getElementById('experience_level').value = l.experience_level || '';
+    document.getElementById('is_active').value = l.is_active ? 'true' : 'false';
+    document.getElementById('openings').value = l.openings || 1;
+    document.getElementById('is_published').checked = l.is_published || false;
+    document.getElementById('publishStatusText').textContent = l.is_published ? 'Publish Now' : 'Save as Draft';
+    switchListingTab('basic');
+    openListingModal();
+    updatePreview();
+}
+
+function openListingModal() { 
+    document.getElementById('listingModal').classList.add('active'); 
+}
+
+function closeListingModal() { 
+    document.getElementById('listingModal').classList.remove('active'); 
+}
+
+function switchListingTab(tabName) {
+    // Hide all tabs
+    document.querySelectorAll('.listing-tab-content').forEach(tab => {
+        tab.classList.remove('active');
+    });
+    
+    document.querySelectorAll('.listing-tab').forEach(tab => {
+        tab.classList.remove('active');
+    });
+    
+    // Show selected tab
+    document.getElementById(`${tabName}-tab`).classList.add('active');
+    document.querySelector(`.listing-tab[data-tab="${tabName}"]`).classList.add('active');
+    
+    // Update preview if we're on the preview tab
+    if (tabName === 'preview') {
+        updatePreview();
+    }
+}
+
+function updatePreview() {
+    const company = companyProfile;
+    
+    document.getElementById('previewTitle').textContent = document.getElementById('title').value || 'Job Title';
+    document.getElementById('previewCompany').textContent = company?.company_name || 'Company Name';
+    document.getElementById('previewLocation').textContent = document.getElementById('location_input').value || 'Location';
+    document.getElementById('previewDuration').textContent = document.getElementById('duration').value || 'Duration';
+    document.getElementById('previewWorkMode').textContent = document.getElementById('work_mode').value || 'Work Mode';
+    document.getElementById('previewSalary').textContent = document.getElementById('salary').value || 'Not specified';
+    document.getElementById('previewDescription').textContent = document.getElementById('description_input').value || 'Job description will appear here.';
+    document.getElementById('previewResponsibilities').textContent = document.getElementById('responsibilities').value || 'Responsibilities will appear here.';
+    document.getElementById('previewLearning').textContent = document.getElementById('learning_outcomes').value || 'Learning outcomes will appear here.';
+    document.getElementById('previewRequirements').textContent = document.getElementById('requirements').value || 'Requirements will appear here.';
+    
+    // Skills
+    const skillsContainer = document.getElementById('previewSkills');
+    skillsContainer.innerHTML = '';
+    const skills = document.getElementById('skills_required').value.split(',').map(skill => skill.trim()).filter(skill => skill);
+    skills.forEach(skill => {
+        const skillTag = document.createElement('span');
+        skillTag.className = 'skill-tag';
+        skillTag.textContent = skill;
+        skillsContainer.appendChild(skillTag);
+    });
+    
+    // Additional info
+    const educationLevels = {
+        'high_school': 'High School',
+        'associate': 'Associate Degree',
+        'bachelor': "Bachelor's Degree",
+        'master': "Master's Degree",
+        'phd': 'PhD'
+    };
+    
+    const experienceLevels = {
+        'student': 'Student (No experience)',
+        'beginner': 'Beginner (0-1 years)',
+        'intermediate': 'Intermediate (1-3 years)',
+        'experienced': 'Experienced (3+ years)'
+    };
+    
+    document.getElementById('previewEducation').textContent = educationLevels[document.getElementById('education_level').value] || 'Not specified';
+    document.getElementById('previewExperience').textContent = experienceLevels[document.getElementById('experience_level').value] || 'Not specified';
+    document.getElementById('previewOpenings').textContent = `${document.getElementById('openings').value || 1} opening(s)`;
+    document.getElementById('previewStartDate').textContent = document.getElementById('start_date').value ? formatDate(document.getElementById('start_date').value) : 'Not specified';
+    document.getElementById('previewDeadline').textContent = document.getElementById('deadline').value ? formatDate(document.getElementById('deadline').value) : 'Not specified';
+    
+    // Status
+    const statusElement = document.getElementById('previewStatus');
+    const isPublished = document.getElementById('is_published').checked;
+    statusElement.textContent = isPublished ? 'Published' : 'Draft';
+    statusElement.className = `badge ${isPublished ? 'published' : 'draft'}`;
+}
+
+async function saveListing() {
+    try {
+        const id = document.getElementById('listingId').value;
+        const payload = {
+            title: document.getElementById('title').value,
+            internship_type: document.getElementById('internship_type').value,
+            location: document.getElementById('location_input').value,
+            salary: document.getElementById('salary').value,
+            duration: document.getElementById('duration').value,
+            deadline: document.getElementById('deadline').value,
+            work_mode: document.getElementById('work_mode').value,
+            start_date: document.getElementById('start_date').value,
+            description: document.getElementById('description_input').value,
+            responsibilities: document.getElementById('responsibilities').value,
+            learning_outcomes: document.getElementById('learning_outcomes').value,
+            skills_required: document.getElementById('skills_required').value.split(',').map(s=>s.trim()).filter(Boolean),
+            requirements: document.getElementById('requirements').value,
+            education_level: document.getElementById('education_level').value,
+            experience_level: document.getElementById('experience_level').value,
+            is_active: document.getElementById('is_active').value === 'true',
+            openings: parseInt(document.getElementById('openings').value) || 1,
+            is_published: document.getElementById('is_published').checked
+        };
+        
+        const url = id ? `/api/company/internships/${id}` : '/api/company/internships';
+        const method = id ? 'PUT' : 'POST';
+        const resp = await fetch(url, { method, headers: authHeaders(), body: JSON.stringify(payload) });
+        if (!resp.ok) { if (handleApiError(resp)) return; }
+        const data = await resp.json();
+        if (data.success) {
+            closeListingModal();
+            await loadListings();
+            alert('Listing saved successfully!');
+        } else {
+            alert(data.error || 'Failed to save listing');
+        }
+    } catch (e) { console.error('Save listing error', e); alert('Failed to save listing'); }
+}
+
+async function deleteListing(id) {
+    if (!confirm('Are you sure you want to delete this listing?')) return;
+    try {
+        const resp = await fetch(`/api/company/internships/${id}`, { method:'DELETE', headers: authHeaders() });
+        if (!resp.ok) { if (handleApiError(resp)) return; }
+        const data = await resp.json();
+        if (data.success) {
+            await loadListings();
+        } else {
+            alert(data.error || 'Failed to delete');
+        }
+    } catch (e) { console.error('Delete error', e); }
+}
+
+async function toggleListing(id) {
+    const l = companyListings.find(x => x.id == id); if (!l) return;
+    try {
+        const resp = await fetch(`/api/company/internships/${id}`, { method:'PUT', headers: authHeaders(), body: JSON.stringify({ is_active: !l.is_active }) });
+        if (!resp.ok) { if (handleApiError(resp)) return; }
+        await loadListings();
+    } catch (e) { console.error('Toggle error', e); }
+}
+
+async function updateApplicationStatus(id, status) {
+    try {
+        const resp = await fetch(`/api/company/applications/${id}`, { method:'PUT', headers: authHeaders(), body: JSON.stringify({ status }) });
+        if (!resp.ok) { if (handleApiError(resp)) return; }
+        const data = await resp.json();
+        if (data.success) {
+            await loadCompanyApplications();
+            if (currentInternshipApplications) {
+                // Refresh the current view if we're in internship-specific view
+                const internship = companyListings.find(l => l.id == currentInternshipApplications[0]?.internship_id);
+                if (internship) {
+                    await viewInternshipApplicants(internship.id);
+                }
+            } else {
+                renderApplicationsTable();
+            }
+        } else {
+            alert(data.error || 'Failed to update application');
+        }
+    } catch (e) { console.error('Update app error', e); }
+}
+
+async function approveApplication(applicationId) {
+    if (!confirm('Are you sure you want to approve this application?')) return;
+    try {
+        const resp = await fetch(`/api/company/applications/${applicationId}/approve`, { 
+            method: 'POST', 
+            headers: authHeaders() 
+        });
+        if (!resp.ok) { if (handleApiError(resp)) return; }
+        const data = await resp.json();
+        if (data.success) {
+            alert('Application approved successfully!');
+            await loadCompanyApplications();
+            if (currentInternshipApplications) {
+                const internship = companyListings.find(l => l.id == currentInternshipApplications[0]?.internship_id);
+                if (internship) await viewInternshipApplicants(internship.id);
+            } else {
+                renderApplicationsTable();
+            }
+        } else {
+            alert(data.error || 'Failed to approve application');
+        }
+    } catch (e) { console.error('Approve application error:', e); }
+}
+
+async function rejectApplication(applicationId) {
+    if (!confirm('Are you sure you want to reject this application?')) return;
+    try {
+        const resp = await fetch(`/api/company/applications/${applicationId}/reject`, { 
+            method: 'POST', 
+            headers: authHeaders() 
+        });
+        if (!resp.ok) { if (handleApiError(resp)) return; }
+        const data = await resp.json();
+        if (data.success) {
+            alert('Application rejected successfully!');
+            await loadCompanyApplications();
+            if (currentInternshipApplications) {
+                const internship = companyListings.find(l => l.id == currentInternshipApplications[0]?.internship_id);
+                if (internship) await viewInternshipApplicants(internship.id);
+            } else {
+                renderApplicationsTable();
+            }
+        } else {
+            alert(data.error || 'Failed to reject application');
+        }
+    } catch (e) { console.error('Reject application error:', e); }
+}
+
+async function showStudentDetails(appId) {
+    try {
+        const application = companyApplications.find(app => app.id == appId);
+        if (!application) return;
+
+        currentStudent = application.student;
+        currentStudent.applicationId = appId;
+
+        // Update modal content
+        document.getElementById('studentName').textContent = currentStudent.name;
+        document.getElementById('studentEmail').textContent = currentStudent.email;
+        document.getElementById('studentCollege').textContent = currentStudent.college || 'Not specified';
+        document.getElementById('studentCourse').textContent = currentStudent.course || 'Not specified';
+        document.getElementById('studentGraduation').textContent = currentStudent.graduation_year || 'Not specified';
+        document.getElementById('studentContactEmail').textContent = currentStudent.email;
+        document.getElementById('studentPhone').textContent = currentStudent.mobile || 'Not provided';
+
+        // Update skills
+        const skillsContainer = document.getElementById('studentSkillsTags');
+        skillsContainer.innerHTML = '';
+        if (currentStudent.skills && currentStudent.skills.length > 0) {
+            currentStudent.skills.forEach(skill => {
+                const skillTag = document.createElement('span');
+                skillTag.className = 'skill-tag';
+                skillTag.textContent = skill;
+                skillsContainer.appendChild(skillTag);
+            });
+        } else {
+            skillsContainer.innerHTML = '<p>No skills listed</p>';
+        }
+
+        // Update resume link
+        const resumeContainer = document.getElementById('studentResumeLink');
+        if (currentStudent.resume_url) {
+            resumeContainer.innerHTML = `<a href="${currentStudent.resume_url}" target="_blank" class="btn btn-primary">View Resume</a>`;
+        } else {
+            resumeContainer.innerHTML = '<p>No resume uploaded</p>';
+        }
+
+        // Open modal
+        document.getElementById('studentModal').classList.add('active');
+    } catch (e) { console.error('Show student details error', e); }
+}
+
+function closeStudentModal() {
+    document.getElementById('studentModal').classList.remove('active');
+}
+
+async function updateStudentStatus(status) {
+    if (!currentStudent) return;
+    
+    try {
+        const resp = await fetch(`/api/company/applications/${currentStudent.applicationId}`, {
+            method: 'PUT',
+            headers: authHeaders(),
+            body: JSON.stringify({ status })
+        });
+        
+        if (!resp.ok) { if (handleApiError(resp)) return; }
+        
+        const data = await resp.json();
+        if (data.success) {
+            alert(`Application ${status} successfully`);
+            closeStudentModal();
+            await loadCompanyApplications();
+            if (currentInternshipApplications) {
+                const internship = companyListings.find(l => l.id == currentInternshipApplications[0]?.internship_id);
+                if (internship) await viewInternshipApplicants(internship.id);
+            } else {
+                renderApplicationsTable();
+            }
+        } else {
+            alert(data.error || 'Failed to update application');
+        }
+    } catch (e) { console.error('Update student status error', e); }
+}
+
+// Notifications UI
+function displayNotifications() {
+    const container = document.getElementById('notificationsList');
+    if (notifications.length === 0) { container.innerHTML = '<p>No notifications yet.</p>'; return; }
+    container.innerHTML = '';
+    notifications.forEach(n => {
+        const div = document.createElement('div');
+        div.style.padding = '1rem';
+        div.style.borderBottom = `1px solid var(--border-color)`;
+        div.style.background = n.is_read ? 'transparent' : '#ebf8ff';
+        div.innerHTML = `<strong>${n.title}</strong><p style="color:var(--text-light); margin:.25rem 0;">${n.message}</p><small style="color:#a0aec0;">${new Date(n.created_at).toLocaleString()}</small>`;
+        container.appendChild(div);
+    });
+}
+
+function updateNotificationBadge() {
+    const count = notifications.filter(n => !n.is_read).length;
+    document.getElementById('notificationCount').textContent = count;
+}
+
+async function markAllNotificationsAsRead() {
+    try {
+        const resp = await fetch('/api/notifications/mark-read', { method:'POST', headers: authHeaders(), body: JSON.stringify({ notification_id: 'all' }) });
+        if (!resp.ok) { if (handleApiError(resp)) return; }
+        notifications.forEach(n => n.is_read = true);
+        displayNotifications();
+        updateNotificationBadge();
+    } catch (e) { console.error('Mark read error', e); }
+}
+
+// Dark mode
+function toggleDarkMode() {
+    const isDark = document.getElementById('darkModeToggle').checked;
+    document.body.setAttribute('data-theme', isDark ? 'dark' : 'light');
+    localStorage.setItem('darkModeCompany', isDark);
+}
+
+function loadDarkModePreference() {
+    const isDark = localStorage.getItem('darkModeCompany') === 'true';
+    document.getElementById('darkModeToggle').checked = isDark;
+    if (isDark) document.body.setAttribute('data-theme', 'dark');
+}
+</script>
+</body>
+</html>
